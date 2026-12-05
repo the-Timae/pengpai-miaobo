@@ -1,0 +1,39 @@
+name: checks
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 语法检查
+        run: |
+          python -m py_compile src/engine.py src/pc_cast.py src/mkstream.py
+          python -m py_compile src/tools/list_loops.py src/tools/setout.py
+      - name: 检查是否残留真实设备信息
+        run: |
+          if grep -rnE '(192\.168\.(31|1)\.[0-9]+|Administrator\\)' src/ config/ docs/ README.md; then
+            echo "发现疑似真实 IP / 本机路径，请脱敏后再提交"; exit 1
+          fi
+          echo "脱敏检查通过"
+
+  java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: 编译界面
+        run: |
+          mkdir -p build
+          javac -encoding UTF-8 -nowarn -d build src/MiPlay4.java
+          echo "MiPlay4.java 编译通过"

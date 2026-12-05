@@ -1,0 +1,35 @@
+{
+  "mode": "auto",
+  "in_ch": 4,
+  "master": 0,
+  "devices": [
+    {
+      "name": "小爱音箱-A",
+      "ip": "192.168.1.10",
+      "mac": "4c:c6:4c:00:00:01",
+      "model": "Xiaomi Sound",
+      "ch": 0
+    },
+    {
+      "name": "小爱音箱-B",
+      "ip": "192.168.1.11",
+      "mac": "4c:c6:4c:00:00:02",
+      "model": "Xiaomi Sound",
+      "ch": 1
+    },
+    {
+      "name": "SoundMove-A",
+      "ip": "192.168.1.12",
+      "mac": "d4:da:21:00:00:03",
+      "model": "Xiaomi Sound Move",
+      "ch": 2
+    },
+    {
+      "name": "SoundMove-B",
+      "ip": "192.168.1.13",
+      "mac": "d4:da:21:00:00:04",
+      "model": "Xiaomi Sound Move 2",
+      "ch": 3
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 构建产物
+build/
+out/
+*.jar
+*.class
+*.exe
+
+# 运行时与诊断
+*.log
+*.err
+*.pid
+*.flag
+*.tmp
+tap_out.wav
+*.wav
+pos_*.txt
+lat_*.txt
+lv.log
+
+# 本机配置（只提交 example）
+config/layout.json
+config/trim.json
+config/app_ctrl.json
+config/app_cfg.json
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+.DS_Store

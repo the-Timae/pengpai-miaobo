@@ -1,0 +1,10 @@
+{
+  "trim_ms": [
+    24.0,
+    24.0,
+    0.0,
+    0.0
+  ],
+  "calibrated": true,
+  "src": "manual"
+}

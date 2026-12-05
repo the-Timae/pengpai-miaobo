@@ -1,0 +1,55 @@
+name: Bug 报告
+description: 出声不对、不同步、卡顿、引擎起不来
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提之前请先看 README 的「排错」和「设备与环境优化指南」。
+        **请把日志里的 IP / MAC / 设备名删掉再贴。**
+  - type: input
+    id: os
+    attributes:
+      label: Windows 版本
+      placeholder: Windows 11 23H2 / Windows 10 22H2
+    validations:
+      required: true
+  - type: input
+    id: speakers
+    attributes:
+      label: 音箱型号与数量
+      placeholder: Xiaomi Sound ×2 + Sound Move ×2
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: 电脑与音箱的网络
+      options:
+        - 电脑有线 + 音箱 5GHz
+        - 电脑有线 + 音箱 2.4GHz
+        - 电脑 Wi-Fi + 音箱 5GHz
+        - 电脑 Wi-Fi + 音箱 2.4GHz
+        - 不确定
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 现象
+      description: 第几分钟、哪一台、什么声音。不要只写"不能用了"。
+      placeholder: 播放 3 分钟后，后置两台比前置慢约一拍，鼓点能听出两声。
+    validations:
+      required: true
+  - type: textarea
+    id: tap
+    attributes:
+      label: tap 诊断结果（顿感类问题必填）
+      description: 在引擎目录放 tap.flag 播放 30 秒，用 Audacity 打开 tap_out.wav，说明波形里有没有洞。
+      placeholder: 36 秒，1 处 21ms 空洞在开头（起播），其余连续；另有 0 个跳变。
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志
+      description: engine_last.log 末尾 50 行 / abr.log 相关片段（已脱敏）
+      render: text
