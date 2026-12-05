@@ -10,6 +10,18 @@
 
 ---
 
+## 下载安装（三步）
+
+1. **下载**：[Releases](https://github.com/the-Timae/pengpai-miaobo/releases) → `澎湃妙播安装程序_1.1.0.exe`（约 76 MB）。**自带 Python 运行时 + JRE，电脑上不用装 Python，也不用装 Java。**
+2. **装一张 4 声道虚拟线**：[VB-CABLE A+B](https://vb-audio.com/Cable/)（官方免费；本项目不打包该驱动，安装器会给你官网链接并自动检测）。
+3. **双击安装包 → 开始安装 → 双击桌面「澎湃妙播」**。软件启动即自动扫局域网，四台音箱按发现顺序自动分到 FL / FR / RL / RR 并落盘。
+
+**不需要**改 JSON、**不需要**手填 IP / MAC、**不需要**编译。详细的安装步骤、卸载、常见问题见 [docs/INSTALL.md](docs/INSTALL.md)；想从源码跑见 [docs/BUILD.md](docs/BUILD.md)。
+
+> 装完只是"能响"。想让它好听，请读下面的 **设备与环境优化指南**——默认配置不是最优状态。
+
+---
+
 ## 特性
 
 - **真 4.0**：FL / FR / RL / RR 分别送到四台设备，不是把立体声复制四份
@@ -47,43 +59,23 @@
 | 项 | 要求 |
 | --- | --- |
 | 系统 | Windows 10 / 11（用到 WASAPI 回环与 `SetPriorityClass`） |
-| 运行环境 | Python 3.10+（64 位，需 `numpy` `av` `sounddevice` `pycryptodome`）；JDK 17+ 仅编译界面时需要 |
+| 运行环境 | **一键安装包自带** Python 3.12 + JRE，无需另装。从源码跑才需要 Python 3.10+（`numpy` `av` `soundcard` `pycryptodome`）与 JDK 17+ |
 | 虚拟声卡 | [VB-CABLE](https://vb-audio.com/Cable/)，需要能开 **4 声道**（VB-CABLE A+B / Hi-Fi Cable 均可） |
 | 网络 | 电脑与音箱同一局域网，**电脑走有线**最佳 |
 | 音箱 | 支持妙播投屏的小米/小爱设备，2–4 台 |
 
-## 快速开始
+## 从源码运行（开发者）
 
-1. 安装 **VB-CABLE**，在 Windows 声音设置里把它设成 4 声道（16 位 / 48 kHz），确认出现 `CABLE Input`。
-2. 安装依赖：
+完整步骤见 [docs/BUILD.md](docs/BUILD.md)。最短路径：
 
 ```
 pip install -r requirements.txt
+powershell -ExecutionPolicy Bypass -File scripts\build_ui.ps1   # 生成 app\MiPlay4.jar
+python src\engine.py loop --vol 27 --ch 4                        # 前台跑引擎，方便看日志
+java -Dmiplay.home=%CD% -cp app\MiPlay4.jar MiPlay4
 ```
 
-3. 复制配置模板并按自己的设备改：
-
-```
-copy config\layout.example.json  config\layout.json
-copy config\trim.example.json    config\trim.json
-copy config\app_ctrl.example.json config\app_ctrl.json
-```
-
-`layout.json` 里填每台音箱的名字、IP、MAC 和声道号（`0=FL 1=FR 2=RL 3=RR`，`ch:-1` 表示不参与）。
-
-4. 编译界面（可选，仓库不含 jar）：
-
-```
-powershell -ExecutionPolicy Bypass -File scripts\build_ui.ps1
-```
-
-5. 启动引擎（前台跑，方便看日志）：
-
-```
-python src\engine.py loop "<Loopback CABLE Input (VB-Audio Virtual Cable) (4 channels)>" --vol 27 --front 0.00 --rear 0.00 --ch 4
-```
-
-6. 播放器输出设备选这张虚拟声卡，界面里点「开始播放」。
+`layout.json` 现在**不用手填**：界面首次扫描到音箱后会按 FL/FR/RL/RR 自动分配并写盘。仓库的 `config\*.example.json` 只是参考字段格式。
 
 ## 设备与环境优化指南
 

@@ -44,7 +44,7 @@ def _local_ip():
         import socket
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         try:
-            s.connect(('192.168.1.1', 8899))
+            s.connect(('192.168.31.1', 8899))
             ip = s.getsockname()[0]
         finally:
             s.close()
@@ -52,11 +52,11 @@ def _local_ip():
             return ip
     except Exception:
         pass
-    return '192.168.1.2'
+    return '192.168.31.202'
 
 
 MYIP = _local_ip()
-IPS = ['192.168.1.10', '192.168.1.11', '192.168.1.12', '192.168.1.13']
+IPS = ['192.168.31.42', '192.168.31.177', '192.168.31.160', '192.168.31.215']
 T_START = time.time()
 T0P = time.perf_counter()
 NAMES = ['前左', '前右', '后左', '后右']
@@ -366,6 +366,21 @@ def loop_thread(name, q, ch_override=0):
     mic = None
     for attempt in range(15):
         mics = list(sc.all_microphones(include_loopback=True))
+        # 未指定设备时（首次安装的默认状态）：优先挑 4 声道的虚拟线，
+        # 而不是跟着系统默认输出跑。否则用户默认输出还是板载声卡，
+        # 抓到的就是 2 声道立体声，四只音箱只能拿到两个声道。
+        if not (name or '').strip():
+            best = None
+            for m in mics:
+                nm = str(m).lower()
+                chn = int(getattr(m, 'channels', 0) or 0)
+                if chn >= 4 and ('cable' in nm or 'virtual' in nm or '\u865a\u62df' in nm):
+                    best = m
+                    break
+            if best is not None:
+                mic = best
+                print('== \u81ea\u52a8\u9009\u62e9 4 \u58f0\u9053\u865a\u62df\u7ebf:', str(best), '==', flush=True)
+                break
         # 跟随 Windows 当前默认输出。这样在远程桌面会话里抓“远程音频”、
         # 在本地控制台会话里抓 USB 音箱，不会因为配置里存了另一条设备名而抓到静音端点。
         try:

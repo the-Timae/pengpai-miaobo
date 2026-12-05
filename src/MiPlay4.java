@@ -51,12 +51,10 @@ public class MiPlay4 {
             java.io.File appDir = jar.getParentFile();
             if (appDir != null && appDir.getParentFile() != null) return appDir.getParentFile().getAbsolutePath();
         } catch (Exception ignored) {}
-        return "C:\\Users\\Public\\Documents\\pengpai-miaobo";
+        return new java.io.File(System.getProperty("user.home"), "澎湃妙播").getAbsolutePath();
     }
     static final String HOME = resolveHome();
-    static final String HOOK = new java.io.File(HOME, "engine").isDirectory()
-            ? new java.io.File(HOME, "engine").getAbsolutePath()
-            : "C:\\Users\\Public\\Documents\\pengpai-miaobo";
+    static final String HOOK = new java.io.File(HOME, "engine").getAbsolutePath();
 
     static String resolvePy() {
         java.io.File local = new java.io.File(HOME, "python\\python.exe");
@@ -68,8 +66,16 @@ public class MiPlay4 {
                 if (!s.isEmpty() && new java.io.File(s).isFile()) return s;
             }
         } catch (Exception ignored) {}
-        String std = "C:\\Python312\\python.exe";
-        return new java.io.File(std).isFile() ? std : "python";
+        String la = System.getenv("LOCALAPPDATA");
+        String[] common = {
+                (la == null ? "" : la + "\\Programs\\Python\\Python312\\python.exe"),
+                (la == null ? "" : la + "\\Programs\\Python\\Python311\\python.exe"),
+                "C:\\Python312\\python.exe", "C:\\Python311\\python.exe"
+        };
+        for (String std : common) {
+            if (!std.isEmpty() && new java.io.File(std).isFile()) return std;
+        }
+        return "python";
     }
     static final String PY = resolvePy();
 
@@ -439,10 +445,10 @@ public class MiPlay4 {
         if (mac == null) return "";
         String m = mac.toLowerCase();
         switch (m) {
-            case "4c:c6:4c:00:00:01":
-            case "4c:c6:4c:00:00:02": return "Xiaomi Sound";
-            case "d4:da:21:00:00:03": return "Xiaomi Sound Move";
-            case "d4:da:21:00:00:04": return "Xiaomi Sound Move 2";
+            case "4c:c6:4c:1a:a7:22":
+            case "4c:c6:4c:1a:88:ee": return "Xiaomi Sound";
+            case "d4:da:21:4d:bb:ee": return "Xiaomi Sound Move";
+            case "d4:da:21:4d:cb:d1": return "Xiaomi Sound Move 2";
             default: break;
         }
         if (m.startsWith("4c:c6:4c")) return "Xiaomi Sound 系列";
@@ -897,12 +903,7 @@ public class MiPlay4 {
                     master = (int) Math.round((Double) m.getOrDefault("master", 0.0));
                 }
             } catch (Exception ignored) {}
-            if (devs.isEmpty()) {
-                Dev d0 = new Dev("192.168.1.10", "小爱音箱-A", 0); d0.mac = "4c:c6:4c:00:00:01"; devs.add(d0);
-                Dev d1 = new Dev("192.168.1.11", "小爱音箱-B", 1); d1.mac = "4c:c6:4c:00:00:02"; devs.add(d1);
-                Dev d2 = new Dev("192.168.1.12", "SoundMove-A", 2); d2.mac = "d4:da:21:00:00:03"; devs.add(d2);
-                Dev d3 = new Dev("192.168.1.13", "SoundMove-B", 3); d3.mac = "d4:da:21:00:00:04"; devs.add(d3);
-            }
+            // 首次运行：不预置任何设备，交给扫描自动按 FL/FR/RL/RR 顺序分配
             for (Dev d : devs) if (d.model == null || d.model.isEmpty()) d.model = modelForMac(d.mac);
             try {
                 Object o = J.parse(rd("app_ctrl.json"));
@@ -1191,6 +1192,7 @@ public class MiPlay4 {
                         }
                     }
                     if (master >= devs.size()) master = 0;
+                    if (!devs.isEmpty()) writeLayout();
                     rebuildRows();
                     log("扫描完成：在线 " + found.size() + " 台");
                     if (!running) status.set("在线 " + found.size() + " 台", found.size() > 0 ? GREEN : ORANGE);
