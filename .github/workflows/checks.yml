@@ -19,7 +19,8 @@ jobs:
           python -m py_compile src/tools/list_loops.py src/tools/setout.py
       - name: 检查是否残留真实设备信息
         run: |
-          if grep -rnE '(192\.168\.(31|1)\.[0-9]+|Administrator\\)' src/ config/ docs/ README.md; then
+          # 只查跟踪中的文件，忽略 __pycache__ 与示例配置里的 192.168.1.x 占位
+          if git ls-files -z | xargs -0 grep -nE --exclude-dir=__pycache__ --exclude-dir=.git '(192\.168\.31\.|[A-Za-z]:[\\/]+Users[\\/]+Administrator)'; then
             echo "发现疑似真实 IP / 本机路径，请脱敏后再提交"; exit 1
           fi
           echo "脱敏检查通过"
