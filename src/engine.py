@@ -38,13 +38,14 @@ HOOK = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable
 
 
-def _local_ip():
-    """取本机在音箱同一网段的局域网 IPv4；失败再退回旧地址。"""
+def _local_ip(target=None):
+    """取本机到目标（某台音箱 / 默认网关）的局域网 IPv4。"""
+    dst = target or '8.8.8.8'
     try:
         import socket
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         try:
-            s.connect(('192.168.31.1', 8899))
+            s.connect((dst, 8899))
             ip = s.getsockname()[0]
         finally:
             s.close()
@@ -52,11 +53,12 @@ def _local_ip():
             return ip
     except Exception:
         pass
-    return '192.168.31.202'
+    return '127.0.0.1'
 
 
 MYIP = _local_ip()
-IPS = ['192.168.31.42', '192.168.31.177', '192.168.31.160', '192.168.31.215']
+# 设备列表一律来自 layout.json（安装器扫描后自动写入）；这里不预置任何设备。
+IPS = []
 T_START = time.time()
 T0P = time.perf_counter()
 NAMES = ['前左', '前右', '后左', '后右']
@@ -82,6 +84,9 @@ try:
                   if ROLES[j] >= 0 and (MODE != '2.0' or ROLES[j] in (0, 1))]
 except Exception:
     pass
+# 设备读进来之后再按"到第一台音箱的出口"算一次本机 IP，多网卡机器才不会选错网段
+if IPS:
+    MYIP = _local_ip(IPS[0])
 
 
 # —— 立体声配对模式 ——
